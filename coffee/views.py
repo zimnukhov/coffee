@@ -35,7 +35,7 @@ def index(request):
     today = datetime.date.today()
     bags = CoffeeBag.objects.select_related(
         'coffee__roaster'
-    ).filter(status=CoffeeBag.NOT_FINISHED).order_by('-purchase_date')
+    ).filter(status=CoffeeBag.NOT_FINISHED).order_by('-purchase_date', 'id')
 
     order = get_brew_list_order(request)
 
