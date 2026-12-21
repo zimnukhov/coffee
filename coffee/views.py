@@ -350,8 +350,43 @@ def object_related_brews(request, heading, brews, extra_context=None):
     return render(request, 'coffee/object_related_brews.html', context)
 
 
+SUPPORTED_PERIODS = ['1W', '1M', '3M', '6M', '1Y', '2Y', '5Y', 'ALL']
+
+def get_period_start_datetime(period):
+    now = datetime.datetime.now()
+    if period not in SUPPORTED_PERIODS:
+        return None
+
+    if period == 'ALL':
+        return None
+
+    count = int(period[0])
+    unit = period[1]
+    if unit == 'Y':
+        return datetime.datetime(now.year - count, now.month, now.day, 0, 0, 0)
+    elif unit == 'M':
+        if now.month - count < 1:
+            return datetime.datetime(now.year - 1, (now.month - count) % 12, now.day, 0, 0, 0)
+        return datetime.datetime(now.year, now.month - count, now.day, 0, 0, 0)
+    elif unit == 'W':
+        week_ago = now - datetime.timedelta(days=7 * count)
+        return datetime.datetime(week_ago.year, week_ago.month, week_ago.day, 0, 0, 0)
+
+    return None
+
+
 def roaster_list(request):
-    roasters = Roaster.objects.all().annotate(
+    period = request.GET.get('period', 'ALL')
+    period_start = get_period_start_datetime(period)
+    if not period_start:
+        period = 'ALL'
+
+    roasters = Roaster.objects.all()
+
+    if period_start:
+        roasters = roasters.filter(coffee__coffeebag__brew__datetime__gt=period_start)
+
+    roasters = roasters.annotate(
         count=Count('coffee__coffeebag__brew'),
         avg_rating=Avg('coffee__coffeebag__brew__rating'),
         coffee_consumed=Sum('coffee__coffeebag__brew__coffee_weight'),
@@ -373,6 +408,9 @@ def roaster_list(request):
 
     return render(request, 'coffee/roaster_list.html', {
         'roasters': roasters,
+        'period': period,
+        'periods': SUPPORTED_PERIODS,
+        'period_start': period_start,
     })
 
 

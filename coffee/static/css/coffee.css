@@ -325,3 +325,7 @@ ul.bag-details span.param-name {
     margin: 3px 3px 0 5px;
     font-weight: normal;
 }
+
+.period-select .current-period {
+    font-weight: bold
+}

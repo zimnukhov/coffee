@@ -5,6 +5,24 @@
     <li><a href="{% url 'coffee:roasters' %}">Обжарщики</a></li>
 </ul>
 <h2>Обжарщики</h2>
+<p class="period-select">
+Период: 
+{% for supported_period in periods %}
+{% if supported_period == period %}
+<span class="current-period">{{ period }}</span>
+{% else %}
+<a href="{% url 'coffee:roasters' %}?period={{ supported_period }}">{{ supported_period }}</a>
+{% endif %}
+{% endfor %}
+</p>
+<p>
+Статистика по обжарщикам 
+{% if period == "ALL" %}
+за всё время
+{% else %}
+начиная с {{ period_start }}
+{% endif %}
+</p>
 <table class="table table-striped">
     <thead>
         <tr>
