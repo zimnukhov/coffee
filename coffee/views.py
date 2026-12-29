@@ -180,7 +180,7 @@ def brew_form(request, brew):
 
     bags = CoffeeBag.objects.select_related(
         'coffee__roaster'
-    ).filter(status=CoffeeBag.NOT_FINISHED).order_by('-purchase_date')
+    ).filter(status=CoffeeBag.NOT_FINISHED).order_by('-purchase_date', 'id')
 
     if request.method == 'POST':
         form = BrewForm(request.POST, instance=brew)
