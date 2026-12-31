@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from .models import Coffee, CoffeeBag, Brew, BrewingMethod, Water, Pouring, Roaster, Descriptor
 from .forms import BrewForm, BrewRatingForm, CoffeeBagForm
+from .utils import SUPPORTED_PERIODS, get_period_start_datetime
 
 
 MAX_BREWS_HTML = getattr(settings, 'COFFEE_MAX_BREWS_HTML', 20)
@@ -350,29 +351,6 @@ def object_related_brews(request, heading, brews, extra_context=None):
     return render(request, 'coffee/object_related_brews.html', context)
 
 
-SUPPORTED_PERIODS = ['1W', '1M', '3M', '6M', '1Y', '2Y', '5Y', 'ALL']
-
-def get_period_start_datetime(period):
-    now = datetime.datetime.now()
-    if period not in SUPPORTED_PERIODS:
-        return None
-
-    if period == 'ALL':
-        return None
-
-    count = int(period[0])
-    unit = period[1]
-    if unit == 'Y':
-        return datetime.datetime(now.year - count, now.month, now.day, 0, 0, 0)
-    elif unit == 'M':
-        if now.month - count < 1:
-            return datetime.datetime(now.year - 1, (now.month - count) % 12, now.day, 0, 0, 0)
-        return datetime.datetime(now.year, now.month - count, now.day, 0, 0, 0)
-    elif unit == 'W':
-        week_ago = now - datetime.timedelta(days=7 * count)
-        return datetime.datetime(week_ago.year, week_ago.month, week_ago.day, 0, 0, 0)
-
-    return None
 
 
 def roaster_list(request):
